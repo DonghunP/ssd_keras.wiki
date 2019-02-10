@@ -1,4 +1,4 @@
-    
+'''{.python}
         ##################################################################################
         # Compute the anchor boxes for each predictor layer.
         ##################################################################################
@@ -31,4 +31,4 @@
             self.steps_diag.append(step)
             self.offsets_diag.append(offset)
             self.centers_diag.append(center)
-    
+'''
