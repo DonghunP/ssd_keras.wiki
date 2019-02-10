@@ -122,7 +122,8 @@ offset: 어떠한 픽셀 값을 첫번째 앵커 박스 중심점이 가질 것�
 ```  
   
 offset과 step_size를 계산했으니, 앵커박스 중심점을 가진 그리드셀을 계산할 수 있다. 
-![ssd_gridcell](https://www.dropbox.com/s/n5kcmkhx9vuisec/ssd_gridcell.png?dl=0)  
+![ssd_gridcell](https://www.dropbox.com/preview/research/dont_delete/ssd_gridcell.png)  
+
 ```python
         # Now that we have the offsets and step sizes, compute the grid of anchor box center points.
         cy = np.linspace(offset_height * step_height, (offset_height + feature_map_size[0] - 1) * step_height, feature_map_size[0])
@@ -130,4 +131,31 @@ offset과 step_size를 계산했으니, 앵커박스 중심점을 가진 그리�
         cx_grid, cy_grid = np.meshgrid(cx, cy)
         cx_grid = np.expand_dims(cx_grid, -1) # This is necessary for np.tile() to do what we want further down
         cy_grid = np.expand_dims(cy_grid, -1) # This is necessary for np.tile() to do what we want further down
+```  
+  
+하지만, 위의 코드는 가독성이 떨어진다. 다음과 같이 간단하게 표현할 수 있다.  
+위의 코드는 offset과 step_size, feature_map_size로 부터 인터폴레이션으로 그리드를 구했지만,  
+아래 코드는 feature_map_size로 부터 **그리드 좌표**를 구하고, 각각의 좌표에 offset을 더하고 layer_step을 곱해 그리드를 구한다.  
+`layer_steps = [8, 16, 32, 64, 100, 300]`
+```python
+    def get_layer_anchors(self, layer_shape, anchor_scale, extra_anchor_scale, anchor_ratio, layer_step, offset = 0.5):
+        ''' assume layer_shape[0] = 6, layer_shape[1] = 5
+        x_on_layer = [[0, 1, 2, 3, 4],
+                       [0, 1, 2, 3, 4],
+                       [0, 1, 2, 3, 4],
+                       [0, 1, 2, 3, 4],
+                       [0, 1, 2, 3, 4],
+                       [0, 1, 2, 3, 4]]
+        y_on_layer = [[0, 0, 0, 0, 0],
+                       [1, 1, 1, 1, 1],
+                       [2, 2, 2, 2, 2],
+                       [3, 3, 3, 3, 3],
+                       [4, 4, 4, 4, 4],
+                       [5, 5, 5, 5, 5]]
+        '''
+        with tf.name_scope('get_layer_anchors'):
+            x_on_layer, y_on_layer = tf.meshgrid(tf.range(layer_shape[1]), tf.range(layer_shape[0]))
+
+            y_on_image = (tf.cast(y_on_layer, tf.float32) + offset) * layer_step / self._img_shape[0]
+            x_on_image = (tf.cast(x_on_layer, tf.float32) + offset) * layer_step / self._img_shape[1]
 ```
