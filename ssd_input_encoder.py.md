@@ -1,8 +1,4 @@
 '''{.python}
-        ##################################################################################
-        # Compute the anchor boxes for each predictor layer.
-        ##################################################################################
-
         # Compute the anchor boxes for each predictor layer. We only have to do this once
         # since the anchor boxes depend only on the model configuration, not on the input data.
         # For each predictor layer (i.e. for each scaling factor) the tensors for that layer's
